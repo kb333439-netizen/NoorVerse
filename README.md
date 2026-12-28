@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#09271f">
-<meta name="description" content="NoorVerse: قرآن کریم، ترجمه‌ها، تلاوت قاریان و آموزش مقدماتی">
+<meta name="description" content="NoorVerse: قرآن کریم، ترجمه‌ها، تلاوت محمد اللحیدان و قاریان">
 <title>NoorVerse | نور القرآن</title>
 <style>
 :root{
@@ -284,14 +284,14 @@ footer{border-top:1px solid var(--line);text-align:center;padding:28px 18px;colo
 
   <section class="section" id="reciters">
     <div class="section-head">
-      <div><h2 data-i18n="reciterTitle">قاریان قرآن</h2><p data-i18n="reciterSub">دریافت فهرست واقعی از سرویس MP3Quran برای پخش سوره کامل</p></div>
+      <div><h2 data-i18n="reciterTitle">قاریان قرآن</h2><p data-i18n="reciterSub">دریافت فهرست واقعی از سرویس MP3Quran (پیش‌فرض: محمد اللحیدان)</p></div>
       <span class="pill" id="reciterCount" data-i18n="loading">در حال دریافت...</span>
     </div>
     <div class="card gold-border" style="display:flex;flex-direction:column;gap:14px">
       <div class="reciter-grid">
         <div class="field">
           <label for="reciterSearch" data-i18n="searchReciter">جست‌وجوی قاری</label>
-          <input id="reciterSearch" placeholder="مثلاً: Siratullah Raupov، عبدالباسط...">
+          <input id="reciterSearch" placeholder="مثلاً: محمد اللحیدان، عبدالباسط...">
         </div>
         <div class="field">
           <label for="reciterSelect" data-i18n="chooseReciter">قاری (پخش سوره)</label>
@@ -366,20 +366,20 @@ footer{border-top:1px solid var(--line);text-align:center;padding:28px 18px;colo
           <div class="audio-head">
             <div>
               <strong data-i18n="audioPlayerTitle">پخش‌کننده صوت</strong>
-              <div style="font-size:12px;color:var(--muted)" id="nowPlayingLabel">آماده پخش سوره یا آیه</div>
+              <div style="font-size:12px;color:var(--muted)" id="nowPlayingLabel">آماده پخش سوره یا آیه با صدای محمد اللحیدان</div>
             </div>
             <span class="pill" id="audioBadge" data-i18n="ready">آماده</span>
           </div>
           <div class="audio-controls">
             <button id="playSurah" type="button">▶ <span data-i18n="playSurah">پخش سوره کامل</span></button>
-            <button class="secondary" id="playAyah" type="button">▶ <span data-i18n="playAyah">پخش آیه انتخاب‌شده</span></button>
+            <button class="secondary" id="playAyah" type="button">▶ <span data-i18n="playAyah">پخش با قاری انتخاب‌شده</span></button>
             <button class="secondary" id="stopAudio" type="button">■ <span data-i18n="stop">توقف</span></button>
             <button class="secondary small" id="prevAyah" type="button" title="آیه قبل">‹</button>
             <button class="secondary small" id="nextAyah" type="button" title="آیه بعد">›</button>
           </div>
           <audio id="audioPlayer" controls preload="none"></audio>
           <div class="alert info" id="audioStatus" aria-live="polite" data-i18n="audioHint">
-            اولویت پخش با قاری Siratullah Raupov است و برای پخش سوره کامل از قاری انتخاب‌شده در فهرست استفاده می‌شود.
+            قاری پیش‌فرض محمد اللحیدان (از سرویس MP3Quran) است. در صورت تغییر قاری از فهرست، پخش با قاری جدید انجام می‌شود.
           </div>
         </div>
 
@@ -443,7 +443,6 @@ footer{border-top:1px solid var(--line);text-align:center;padding:28px 18px;colo
 "use strict";
 const QAPI = "https://api.alquran.cloud/v1";
 const MAPI = "https://mp3quran.net/api/v3";
-const PREFERRED_RECITER_QUERY = "siratullah raupov";
 
 // فهرست آیات منتخب برای تغییر روزانه و تصادفی
 const DAILY_VERSES = [
@@ -458,15 +457,15 @@ const i18n = {
     heroTitle:"بگذار قرآن قلبت را روشن کند", heroText:"تلاوت کن، با صدای قاریان معتبر گوش بده و در پیام آیات تأمل کن.",
     openQuran:"باز کردن قرآن", chooseReciterBtn:"انتخاب قاری",
     dailyTitle:"آیه روز", dailySub:"آیه‌ای که هر روز به‌صورت خودکار تغییر می‌کند", shuffleDaily:"↻ آیه تصادفی دیگر",
-    reciterTitle:"قاریان قرآن", reciterSub:"دریافت فهرست واقعی از سرویس MP3Quran برای پخش سوره کامل",
+    reciterTitle:"قاریان قرآن", reciterSub:"دریافت فهرست واقعی از سرویس MP3Quran (پیش‌فرض: محمد اللحیدان)",
     loading:"در حال دریافت...", searchReciter:"جست‌وجوی قاری", chooseReciter:"قاری (پخش سوره)",
     chooseMoshaf:"مجموعه تلاوت / روایت", refreshReciters:"↻ بروزرسانی فهرست قاریان",
     quranTitle:"قرآن کریم", quranSub:"هر بخش در کارت مستقل برای مطالعه و گوش‌دادن آسان‌تر", connecting:"در حال اتصال...",
     chooseSurah:"انتخاب سوره", chooseTranslation:"ترجمه", searchSurah:"جست‌وجوی سوره", displayMode:"حالت نمایش",
     modeBoth:"عربی + ترجمه", modeArabic:"فقط عربی", modeTranslation:"فقط ترجمه", surahList:"فهرست سوره‌ها",
-    audioPlayerTitle:"پخش‌کننده صوت", ready:"آماده", playSurah:"پخش سوره کامل", playAyah:"پخش آیه انتخاب‌شده",
+    audioPlayerTitle:"پخش‌کننده صوت", ready:"آماده", playSurah:"پخش سوره کامل", playAyah:"پخش با قاری انتخاب‌شده",
     stop:"توقف", saveLastRead:"ذخیره آخرین آیه",
-    audioHint:"اولویت پخش با قاری Siratullah Raupov است و برای پخش سوره کامل از قاری انتخاب‌شده در فهرست استفاده می‌شود.",
+    audioHint:"قاری پیش‌فرض محمد اللحیدان (از سرویس MP3Quran) است. در صورت تغییر قاری از فهرست، پخش با قاری جدید انجام می‌شود.",
     savedTitle:"نشانک و ادامه مطالعه", savedSub:"آخرین محل مطالعه در همین مرورگر ذخیره می‌شود",
     localOnly:"این اطلاعات فقط روی همین دستگاه ذخیره می‌شود.", resume:"ادامه مطالعه",
     learnTitle:"یادگیری قرآن", learnSub:"مقدمه‌ای برای شروع یادگیری",
@@ -480,15 +479,15 @@ const i18n = {
     heroTitle:"Let the Quran Light Your Heart", heroText:"Read, listen to trusted reciters, and reflect on the verses.",
     openQuran:"Open Quran", chooseReciterBtn:"Choose Reciter",
     dailyTitle:"Verse of the Day", dailySub:"Changes automatically every day", shuffleDaily:"↻ Another random verse",
-    reciterTitle:"Quran Reciters", reciterSub:"Live list from MP3Quran for full-surah playback",
+    reciterTitle:"Quran Reciters", reciterSub:"Live list from MP3Quran (Default: Mohammad Al-Lohaidan)",
     loading:"Loading...", searchReciter:"Search reciter", chooseReciter:"Reciter (Surah audio)",
     chooseMoshaf:"Moshaf / Riwayah", refreshReciters:"↻ Refresh Reciters",
     quranTitle:"The Holy Quran", quranSub:"Independent cards for reading and listening", connecting:"Connecting...",
     chooseSurah:"Choose surah", chooseTranslation:"Translation", searchSurah:"Search surah", displayMode:"Display mode",
     modeBoth:"Arabic + Translation", modeArabic:"Arabic only", modeTranslation:"Translation only", surahList:"Surah list",
-    audioPlayerTitle:"Audio Player", ready:"Ready", playSurah:"Play Full Surah", playAyah:"Play Selected Ayah",
+    audioPlayerTitle:"Audio Player", ready:"Ready", playSurah:"Play Full Surah", playAyah:"Play Selected Reciter",
     stop:"Stop", saveLastRead:"Save last ayah",
-    audioHint:"Prefers Siratullah Raupov when available; full surah uses the selected MP3Quran reciter.",
+    audioHint:"Default reciter is Mohammad Al-Lohaidan via MP3Quran. Change reciter anytime from the list.",
     savedTitle:"Bookmarks & Continue", savedSub:"Your last position is stored locally in this browser",
     localOnly:"Stored only on this device.", resume:"Resume",
     learnTitle:"Learn Quran", learnSub:"An introduction to getting started",
@@ -502,15 +501,15 @@ const i18n = {
     heroTitle:"دع القرآن ينير قلبك", heroText:"اقرأ واستمع إلى كبار القراء وتدبر معاني الآيات.",
     openQuran:"فتح القرآن", chooseReciterBtn:"اختيار القارئ",
     dailyTitle:"آية اليوم", dailySub:"تتغير تلقائيًا كل يوم", shuffleDaily:"↻ آية عشوائية أخرى",
-    reciterTitle:"قراء القرآن", reciterSub:"قائمة حقيقية من MP3Quran لتلاوة السور الكاملة",
+    reciterTitle:"قراء القرآن", reciterSub:"قائمة حقيقية من MP3Quran (الافتراضي: محمد اللحيدان)",
     loading:"جارٍ التحميل...", searchReciter:"بحث عن قارئ", chooseReciter:"القارئ (تلاوة السورة)",
     chooseMoshaf:"المصحف / الرواية", refreshReciters:"↻ تحديث قائمة القراء",
     quranTitle:"القرآن الكريم", quranSub:"بطاقات مستقلة للقراءة والاستماع", connecting:"جارٍ الاتصال...",
     chooseSurah:"اختر السورة", chooseTranslation:"الترجمة / التفسير", searchSurah:"بحث عن سورة", displayMode:"طريقة العرض",
     modeBoth:"عربي + ترجمة", modeArabic:"عربي فقط", modeTranslation:"ترجمة فقط", surahList:"قائمة السور",
-    audioPlayerTitle:"مشغل الصوت", ready:"جاهز", playSurah:"تشغيل السورة كاملة", playAyah:"تشغيل الآية المحددة",
+    audioPlayerTitle:"مشغل الصوت", ready:"جاهز", playSurah:"تشغيل السورة كاملة", playAyah:"تشغيل بالقارئ المختار",
     stop:"إيقاف", saveLastRead:"حفظ آخر آية",
-    audioHint:"تُفضّل تلاوة Siratullah Raupov عند توفرها، وتستخدم السورة الكاملة القارئ المختار.",
+    audioHint:"القارئ الافتراضي هو محمد اللحيدان عبر MP3Quran.",
     savedTitle:"الإشارات المرجعية", savedSub:"يتم حفظ آخر موضع قراءة في هذا المتصفح",
     localOnly:"يُحفظ على هذا الجهاز فقط.", resume:"متابعة القراءة",
     learnTitle:"تعلم القرآن", learnSub:"مقدمة للبدء بالتعلم",
@@ -524,15 +523,15 @@ const i18n = {
     heroTitle:"Пусть Коран осветит ваше сердце", heroText:"Читайте, слушайте известных чтецов и размышляйте.",
     openQuran:"Открыть Коран", chooseReciterBtn:"Выбрать чтеца",
     dailyTitle:"Аят дня", dailySub:"Автоматически меняется каждый день", shuffleDaily:"↻ Другой случайный аят",
-    reciterTitle:"Чтецы Корана", reciterSub:"Список из MP3Quran для воспроизведения сур",
+    reciterTitle:"Чтецы Корана", reciterSub:"Список из MP3Quran (по умолчанию: Мухаммад аль-Люхайдан)",
     loading:"Загрузка...", searchReciter:"Поиск чтеца", chooseReciter:"Чтец (сура)",
     chooseMoshaf:"Мусхаф / риваят", refreshReciters:"↻ Обновить чтецов",
     quranTitle:"Священный Коран", quranSub:"Отдельные карточки для чтения и прослушивания", connecting:"Подключение...",
     chooseSurah:"Выберите суру", chooseTranslation:"Перевод", searchSurah:"Поиск суры", displayMode:"Режим показа",
     modeBoth:"Арабский + перевод", modeArabic:"Только арабский", modeTranslation:"Только перевод", surahList:"Список сур",
-    audioPlayerTitle:"Аудиоплеер", ready:"Готово", playSurah:"Слушать суру", playAyah:"Слушать аят",
+    audioPlayerTitle:"Аудиоплеер", ready:"Готово", playSurah:"Слушать суру", playAyah:"Слушать выбранного чтеца",
     stop:"Стоп", saveLastRead:"Сохранить аят",
-    audioHint:"Приоритет у Siratullah Raupov; для суры используется выбранный чтец.",
+    audioHint:"Чтец по умолчанию — Мухаммад аль-Люхайдан (MP3Quran).",
     savedTitle:"Закладки", savedSub:"Последнее место сохраняется в браузере",
     localOnly:"Хранится только на этом устройстве.", resume:"Продолжить",
     learnTitle:"Изучение Корана", learnSub:"Введение в обучение",
@@ -546,15 +545,15 @@ const i18n = {
     heroTitle:"Kur'an kalbinizi aydınlatsın", heroText:"Okuyun, dinleyin ve ayetler üzerinde düşünün.",
     openQuran:"Kur'an'ı Aç", chooseReciterBtn:"Hafız Seç",
     dailyTitle:"Günün Ayeti", dailySub:"Her gün otomatik değişir", shuffleDaily:"↻ Başka rastgele ayet",
-    reciterTitle:"Kur'an Hafızları", reciterSub:"Tam sure için MP3Quran listesi",
+    reciterTitle:"Kur'an Hafızları", reciterSub:"MP3Quran listesi (Varsayılan: Muhammed el-Luhaydan)",
     loading:"Yükleniyor...", searchReciter:"Hafız ara", chooseReciter:"Hafız (Sure)",
     chooseMoshaf:"Mushaf / Kıraat", refreshReciters:"↻ Hafızları Yenile",
     quranTitle:"Kur'an-ı Kerim", quranSub:"Bağımsız kartlarla okuma ve dinleme", connecting:"Bağlanıyor...",
     chooseSurah:"Sure seç", chooseTranslation:"Meal", searchSurah:"Sure ara", displayMode:"Görünüm",
     modeBoth:"Arapça + Meal", modeArabic:"Sadece Arapça", modeTranslation:"Sadece Meal", surahList:"Sure listesi",
-    audioPlayerTitle:"Ses Oynatıcı", ready:"Hazır", playSurah:"Sureyi Oynat", playAyah:"Seçili Ayeti Oynat",
+    audioPlayerTitle:"Ses Oynatıcı", ready:"Hazır", playSurah:"Sureyi Oynat", playAyah:"Seçili Hafızla Oynat",
     stop:"Durdur", saveLastRead:"Son ayeti kaydet",
-    audioHint:"Öncelik Siratullah Raupov; tam sure seçili hafızdan çalınır.",
+    audioHint:"Varsayılan hafız Muhammed el-Luhaydan (MP3Quran).",
     savedTitle:"Yer İmleri", savedSub:"Son konum bu tarayıcıda saklanır",
     localOnly:"Yalnızca bu cihazda saklanır.", resume:"Devam Et",
     learnTitle:"Kur'an Öğrenimi", learnSub:"Başlangıç rehberi",
@@ -568,15 +567,15 @@ const i18n = {
     heroTitle:"قرآن کو اپنے دل کو روشن کرنے دیں", heroText:"پڑھیں، سنیں اور آیات میں تدبر کریں۔",
     openQuran:"قرآن کھولیں", chooseReciterBtn:"قاری منتخب کریں",
     dailyTitle:"آج کی آیت", dailySub:"ہر روز خودکار تبدیل ہوتی ہے", shuffleDaily:"↻ ایک اور تصادفی آیت",
-    reciterTitle:"قراءِ قرآن", reciterSub:"مکمل سورت کے لیے MP3Quran فہرست",
+    reciterTitle:"قراءِ قرآن", reciterSub:"MP3Quran فہرست (ڈیفالٹ: محمد اللحیدان)",
     loading:"لوڈ ہو رہا ہے...", searchReciter:"قاری تلاش کریں", chooseReciter:"قاری (سورت)",
     chooseMoshaf:"مصحف / روایت", refreshReciters:"↻ فہرست تازہ کریں",
     quranTitle:"قرآن کریم", quranSub:"مطالعہ اور سماعت کے لیے الگ کارڈز", connecting:"منسلک ہو رہا ہے...",
     chooseSurah:"سورت منتخب کریں", chooseTranslation:"ترجمہ", searchSurah:"سورت تلاش کریں", displayMode:"اندازِ نمایش",
     modeBoth:"عربی + ترجمہ", modeArabic:"صرف عربی", modeTranslation:"صرف ترجمہ", surahList:"فہرستِ سورت",
-    audioPlayerTitle:"آڈیو پلیئر", ready:"تیار", playSurah:"مکمل سورت چلائیں", playAyah:"منتخب آیت چلائیں",
+    audioPlayerTitle:"آڈیو پلیئر", ready:"تیار", playSurah:"مکمل سورت چلائیں", playAyah:"منتخب قاری سے چلائیں",
     stop:"روکیں", saveLastRead:"آخری آیت محفوظ کریں",
-    audioHint:"ترجیح Siratullah Raupov ہے؛ مکمل سورت منتخب قاری سے چلتی ہے۔",
+    audioHint:"ڈیفالٹ قاری محمد اللحیدان (MP3Quran) ہیں۔",
     savedTitle:"بک مارکس", savedSub:"آخری مقام اسی براؤزر میں محفوظ ہوتا ہے",
     localOnly:"صرف اسی ڈیوائس پر محفوظ رہتا ہے۔", resume:"جاری رکھیں",
     learnTitle:"قرآن سیکھیں", learnSub:"ابتدائی تعارف",
@@ -590,15 +589,15 @@ const i18n = {
     heroTitle:"Laissez le Coran éclairer votre cœur", heroText:"Lisez, écoutez et méditez les versets.",
     openQuran:"Ouvrir le Coran", chooseReciterBtn:"Choisir un récitateur",
     dailyTitle:"Verset du jour", dailySub:"Change automatiquement chaque jour", shuffleDaily:"↻ Autre verset aléatoire",
-    reciterTitle:"Récitateurs", reciterSub:"Liste MP3Quran pour la sourate complète",
+    reciterTitle:"Récitateurs", reciterSub:"Liste MP3Quran (Défaut : Mohammad Al-Lohaidan)",
     loading:"Chargement...", searchReciter:"Rechercher", chooseReciter:"Récitateur",
     chooseMoshaf:"Moshaf / Riwayah", refreshReciters:"↻ Actualiser",
     quranTitle:"Le Saint Coran", quranSub:"Cartes indépendantes", connecting:"Connexion...",
     chooseSurah:"Choisir une sourate", chooseTranslation:"Traduction", searchSurah:"Rechercher une sourate", displayMode:"Affichage",
     modeBoth:"Arabe + Traduction", modeArabic:"Arabe uniquement", modeTranslation:"Traduction uniquement", surahList:"Liste des sourates",
-    audioPlayerTitle:"Lecteur audio", ready:"Prêt", playSurah:"Lire la sourate", playAyah:"Lire le verset",
+    audioPlayerTitle:"Lecteur audio", ready:"Prêt", playSurah:"Lire la sourate", playAyah:"Lire avec le récitateur",
     stop:"Stop", saveLastRead:"Enregistrer le verset",
-    audioHint:"Priorité à Siratullah Raupov ; sourate complète via le récitateur choisi.",
+    audioHint:"Récitateur par défaut : Mohammad Al-Lohaidan (MP3Quran).",
     savedTitle:"Signets", savedSub:"Dernière position enregistrée localement",
     localOnly:"Stocké uniquement sur cet appareil.", resume:"Reprendre",
     learnTitle:"Apprendre le Coran", learnSub:"Introduction",
@@ -612,15 +611,15 @@ const i18n = {
     heroTitle:"Lass den Koran dein Herz erleuchten", heroText:"Lesen, hören und über Verse nachdenken.",
     openQuran:"Koran öffnen", chooseReciterBtn:"Rezitator wählen",
     dailyTitle:"Vers des Tages", dailySub:"Ändert sich täglich automatisch", shuffleDaily:"↻ Zufälliger Vers",
-    reciterTitle:"Koran-Rezitatoren", reciterSub:"MP3Quran-Liste für ganze Suren",
+    reciterTitle:"Koran-Rezitatoren", reciterSub:"MP3Quran-Liste (Standard: Mohammad Al-Lohaidan)",
     loading:"Lädt...", searchReciter:"Rezitator suchen", chooseReciter:"Rezitator",
     chooseMoshaf:"Moshaf / Riwayah", refreshReciters:"↻ Aktualisieren",
     quranTitle:"Der Heilige Koran", quranSub:"Eigenständige Karten", connecting:"Verbinde...",
     chooseSurah:"Sure wählen", chooseTranslation:"Übersetzung", searchSurah:"Sure suchen", displayMode:"Ansicht",
     modeBoth:"Arabisch + Übersetzung", modeArabic:"Nur Arabisch", modeTranslation:"Nur Übersetzung", surahList:"Surenliste",
-    audioPlayerTitle:"Audioplayer", ready:"Bereit", playSurah:"Sure abspielen", playAyah:"Vers abspielen",
+    audioPlayerTitle:"Audioplayer", ready:"Bereit", playSurah:"Sure abspielen", playAyah:"Mit Rezitator abspielen",
     stop:"Stopp", saveLastRead:"Vers speichern",
-    audioHint:"Bevorzugt Siratullah Raupov; ganze Sure über den gewählten Rezitator.",
+    audioHint:"Standard-Rezitator ist Mohammad Al-Lohaidan (MP3Quran).",
     savedTitle:"Lesezeichen", savedSub:"Lokal im Browser gespeichert",
     localOnly:"Nur auf diesem Gerät gespeichert.", resume:"Fortsetzen",
     learnTitle:"Koran lernen", learnSub:"Einführung",
@@ -634,15 +633,15 @@ const i18n = {
     heroTitle:"Biarkan Al-Qur'an menerangi hatimu", heroText:"Baca, dengarkan, dan renungkan ayat.",
     openQuran:"Buka Al-Qur'an", chooseReciterBtn:"Pilih Qari",
     dailyTitle:"Ayat Hari Ini", dailySub:"Berubah otomatis setiap hari", shuffleDaily:"↻ Ayat acak lain",
-    reciterTitle:"Qari Al-Qur'an", reciterSub:"Daftar MP3Quran untuk surah penuh",
+    reciterTitle:"Qari Al-Qur'an", reciterSub:"Daftar MP3Quran (Default: Mohammad Al-Lohaidan)",
     loading:"Memuat...", searchReciter:"Cari qari", chooseReciter:"Qari",
     chooseMoshaf:"Mushaf / Riwayat", refreshReciters:"↻ Muat Ulang",
     quranTitle:"Al-Qur'an", quranSub:"Kartu terpisah untuk membaca & mendengar", connecting:"Menghubungkan...",
     chooseSurah:"Pilih surah", chooseTranslation:"Terjemahan", searchSurah:"Cari surah", displayMode:"Tampilan",
     modeBoth:"Arab + Terjemahan", modeArabic:"Arab saja", modeTranslation:"Terjemahan saja", surahList:"Daftar surah",
-    audioPlayerTitle:"Pemutar Audio", ready:"Siap", playSurah:"Putar Surah", playAyah:"Putar Ayat",
+    audioPlayerTitle:"Pemutar Audio", ready:"Siap", playSurah:"Putar Surah", playAyah:"Putar Qari Terpilih",
     stop:"Berhenti", saveLastRead:"Simpan ayat",
-    audioHint:"Prioritas Siratullah Raupov; surah penuh memakai qari terpilih.",
+    audioHint:"Qari default adalah Mohammad Al-Lohaidan (MP3Quran).",
     savedTitle:"Penanda", savedSub:"Tersimpan di browser ini",
     localOnly:"Hanya tersimpan di perangkat ini.", resume:"Lanjutkan",
     learnTitle:"Belajar Al-Qur'an", learnSub:"Pengantar belajar",
@@ -657,7 +656,7 @@ const $ = id => document.getElementById(id);
 const state = {
   surahs: [], surah: 1, ayahs: [], reciters: [], filteredReciters: [],
   reciter: null, moshaf: null, selectedAyah: 1, playingMode: "", requestToken: 0,
-  dailyRef: null, preferredReciter: null
+  dailyRef: null, defaultReciter: null
 };
 
 function applyLanguage() {
@@ -834,7 +833,7 @@ function renderAyahs() {
     if (mode !== "arabic") { const tr = document.createElement("p"); tr.className = "translation-text"; tr.textContent = a.translation; card.append(tr); }
     const actions = document.createElement("div"); actions.className = "ayah-actions";
     const playBtn = document.createElement("button"); playBtn.type = "button"; playBtn.className = "secondary small"; playBtn.textContent = "▶";
-    playBtn.addEventListener("click", () => { state.selectedAyah = a.number; highlightAyah(a.number, false); playSelectedAyah(); });
+    playBtn.addEventListener("click", () => { state.selectedAyah = a.number; highlightAyah(a.number, false); playWithActiveReciter(); });
     const saveBtn = document.createElement("button"); saveBtn.type = "button"; saveBtn.className = "ghost small"; saveBtn.textContent = "☆";
     saveBtn.addEventListener("click", () => saveBookmark(a.number));
     actions.append(playBtn, saveBtn); card.append(actions); box.append(card);
@@ -846,7 +845,12 @@ function highlightAyah(num, scroll = true) {
   if (target) { target.classList.add("active"); if (scroll) target.scrollIntoView({ behavior: "smooth", block: "center" }); }
 }
 
-// Reciters (MP3Quran) + auto-detect Siratullah Raupov
+// Reciters (MP3Quran) — انتخاب خودکار «محمد اللحیدان»
+function isLohaidan(name) {
+  const n = (name || "").toLowerCase();
+  return n.includes("اللحيدان") || n.includes("اللحیدان") || n.includes("lohaidan") || n.includes("luhaidan") || n.includes("lahidan");
+}
+
 async function loadReciters() {
   $("reciterCount").textContent = "در حال دریافت..."; $("reciterCount").className = "pill";
   setAlert("reciterStatus", "در حال اتصال به سرویس MP3Quran برای دریافت فهرست قاریان...", "info");
@@ -856,22 +860,22 @@ async function loadReciters() {
     if (!list.length) throw new Error("فهرست قاریان از سرور خالی برگشت.");
     state.reciters = list;
     state.filteredReciters = list;
-    state.preferredReciter = list.find(r => (r.name || "").toLowerCase().includes(PREFERRED_RECITER_QUERY)) || null;
+    state.defaultReciter = list.find(r => isLohaidan(r.name)) || null;
 
     renderReciterOptions(list);
     $("reciterCount").textContent = `${list.length} قاری`; $("reciterCount").className = "pill ok";
 
-    if (state.preferredReciter) {
-      const idx = list.indexOf(state.preferredReciter);
+    if (state.defaultReciter) {
+      const idx = list.indexOf(state.defaultReciter);
       $("reciterSelect").value = String(idx);
       selectReciter(idx);
-      setAlert("reciterStatus", `قاری ${state.preferredReciter.name} در فهرست پیدا و انتخاب شد.`, "ok");
+      setAlert("reciterStatus", `قاری پیش‌فرض «${state.defaultReciter.name}» از فهرست MP3Quran انتخاب شد.`, "ok");
     } else {
       selectReciter(0);
-      setAlert("reciterStatus", "فهرست قاریان از MP3Quran دریافت شد (رکورد Siratullah Raupov در این زبان/سرویس یافت نشد؛ قاری اول انتخاب شد).", "warn");
+      setAlert("reciterStatus", "فهرست قاریان دریافت شد؛ اما «محمد اللحیدان» در این پاسخ یافت نشد.", "warn");
     }
   } catch (e) {
-    state.reciters = []; state.filteredReciters = []; state.preferredReciter = null;
+    state.reciters = []; state.filteredReciters = []; state.defaultReciter = null;
     $("reciterSelect").innerHTML = `<option value="">عدم دسترسی به فهرست قاریان</option>`;
     $("moshafSelect").innerHTML = `<option value="">سرویس قاریان قطع است</option>`;
     $("reciterCount").textContent = "خطای سرویس"; $("reciterCount").className = "pill error";
@@ -921,56 +925,38 @@ function stopPlayback() {
 }
 $("stopAudio").addEventListener("click", stopPlayback);
 
-$("playSurah").addEventListener("click", async () => {
-  const targetReciter = state.reciter || state.preferredReciter;
-  const targetMoshaf = state.moshaf || state.preferredReciter?.moshaf?.[0] || null;
-  if (!targetMoshaf) { setAlert("audioStatus", "ابتدا یک قاری انتخاب کنید.", "error"); setAudioBadge("بدون قاری", "error"); return; }
-  const url = surahAudioUrlForMoshaf(targetMoshaf, state.surah);
-  if (!url) { setAlert("audioStatus", "این سوره در مجموعه قاری انتخاب‌شده موجود نیست.", "warn"); setAudioBadge("ناموجود", "error"); return; }
-  state.playingMode = "surah"; const audio = $("audioPlayer"); audio.src = url; audio.load();
-  $("nowPlayingLabel").textContent = `سوره ${state.surah} • ${targetReciter?.name || ""}`; setAudioBadge("در حال بارگذاری...", "");
-  try { await audio.play(); setAudioBadge("در حال پخش", "ok"); setAlert("audioStatus", `در حال پخش سوره ${state.surah} با صدای ${targetReciter?.name || "قاری انتخاب‌شده"}.`, "ok"); }
-  catch (e) { setAudioBadge("خطا", "error"); setAlert("audioStatus", e.name === "NotAllowedError" ? "دوباره دکمه پخش را بزنید." : "سرویس صوت در دسترس نیست.", "error"); }
-});
-
-async function playSelectedAyah() {
-  const ayah = state.ayahs.find(a => a.number === state.selectedAyah);
-  if (!ayah) { setAlert("audioStatus", "آیه انتخاب‌شده پیدا نشد.", "error"); return; }
-
-  // اولویت با Siratullah Raupov؛ در صورت نبود در API آیه‌به‌آیه، استفاده از قاری انتخاب‌شده
-  const preferredMoshaf = state.preferredReciter?.moshaf?.[0] || null;
-  const activeReciter = state.preferredReciter || state.reciter;
-  const activeMoshaf = preferredMoshaf || state.moshaf;
-
-  let url = null;
-  if (activeMoshaf) {
-    // اگر قاری در MP3Quran باشد، فایل سوره را با قاری ترجیحی پخش می‌کنیم؛ در غیر این صورت خطای واضح می‌دهیم
-    url = surahAudioUrlForMoshaf(activeMoshaf, state.surah);
+async function playWithActiveReciter() {
+  const targetReciter = state.reciter || state.defaultReciter;
+  const targetMoshaf = state.moshaf || state.defaultReciter?.moshaf?.[0] || null;
+  if (!targetMoshaf) {
+    setAlert("audioStatus", "ابتدا یک قاری از فهرست انتخاب کنید یا سرویس قاریان را بروزرسانی نمایید.", "error");
+    setAudioBadge("بدون قاری", "error");
+    return;
   }
-
+  const url = surahAudioUrlForMoshaf(targetMoshaf, state.surah);
   if (!url) {
-    setAlert("audioStatus", "فایل صوتی Siratullah Raupov برای این سوره/آیه در سرویس MP3Quran در دسترس نیست.", "error");
+    setAlert("audioStatus", `سوره ${state.surah} در مجموعه قاری «${targetReciter?.name}» موجود نیست.`, "warn");
     setAudioBadge("ناموجود", "error");
     return;
   }
-
-  state.playingMode = "ayah";
+  state.playingMode = "surah";
   const audio = $("audioPlayer");
   audio.src = url;
   audio.load();
-  highlightAyah(ayah.number, true);
-  $("nowPlayingLabel").textContent = `آیه ${ayah.number} • سوره ${state.surah} • ${activeReciter?.name || "Siratullah Raupov"}`;
-  setAudioBadge("در حال پخش", "");
+  $("nowPlayingLabel").textContent = `سوره ${state.surah} • ${targetReciter?.name || "محمد اللحیدان"}`;
+  setAudioBadge("در حال بارگذاری...", "");
   try {
     await audio.play();
     setAudioBadge("در حال پخش", "ok");
-    setAlert("audioStatus", `در حال پخش آیه ${ayah.number} با صدای ${activeReciter?.name || "Siratullah Raupov"}.`, "ok");
+    setAlert("audioStatus", `در حال پخش سوره ${state.surah} با صدای ${targetReciter?.name || "محمد اللحیدان"}.`, "ok");
   } catch (e) {
     setAudioBadge("خطا", "error");
-    setAlert("audioStatus", e.name === "NotAllowedError" ? "دوباره دکمه پخش را بزنید." : "پخش صوت ممکن نشد.", "error");
+    setAlert("audioStatus", e.name === "NotAllowedError" ? "دوباره دکمه پخش را بزنید." : "سرویس صوت در دسترس نیست.", "error");
   }
 }
-$("playAyah").addEventListener("click", playSelectedAyah);
+
+$("playSurah").addEventListener("click", playWithActiveReciter);
+$("playAyah").addEventListener("click", playWithActiveReciter);
 $("prevAyah").addEventListener("click", () => { state.selectedAyah = Math.max(1, state.selectedAyah - 1); highlightAyah(state.selectedAyah, true); });
 $("nextAyah").addEventListener("click", () => { state.selectedAyah = Math.min(state.ayahs.length || 1, state.selectedAyah + 1); highlightAyah(state.selectedAyah, true); });
 $("audioPlayer").addEventListener("ended", () => { setAudioBadge("پایان یافت", "ok"); });
