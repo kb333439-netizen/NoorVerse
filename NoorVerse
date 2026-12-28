@@ -137,12 +137,12 @@ main{max-width:var(--max);margin:auto;padding:24px 20px 60px;display:flex;flex-d
 .alert.ok{background:var(--ok-bg);border-color:rgba(155,226,178,0.4);color:var(--ok)}
 .alert.warn{background:var(--warn-bg);border-color:rgba(255,213,128,0.4);color:var(--warn)}
 
-.daily{text-align:center;background:linear-gradient(145deg,var(--surface),var(--surface2))}
+.daily{text-align:center;background:linear-gradient(145deg,var(--surface),var(--surface2));display:flex;flex-direction:column;gap:10px;align-items:center}
 .arabic{
   font-family:"Noto Naskh Arabic","Amiri","Traditional Arabic",serif;
   font-size:clamp(24px,3.6vw,34px);line-height:2.1;color:var(--gold2);direction:rtl;
 }
-.translation-text{color:var(--muted);line-height:1.95;margin:8px auto;max-width:820px;font-size:15px}
+.translation-text{color:var(--muted);line-height:1.95;margin:0 auto;max-width:820px;font-size:15px}
 
 .toolbar-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .field{display:flex;flex-direction:column;gap:6px}
@@ -270,12 +270,15 @@ footer{border-top:1px solid var(--line);text-align:center;padding:28px 18px;colo
 
   <section class="section" id="daily">
     <div class="section-head">
-      <div><h2 data-i18n="dailyTitle">آیه روز</h2><p data-i18n="dailySub">یک یادآوری کوتاه برای امروز</p></div>
-      <span class="pill" data-i18n="dailyRef">سوره الشرح • آیه ۵</span>
+      <div><h2 data-i18n="dailyTitle">آیه روز</h2><p data-i18n="dailySub">آیه‌ای که هر روز به‌صورت خودکار تغییر می‌کند</p></div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <span class="pill" id="dailyRef">در حال انتخاب...</span>
+        <button class="secondary small" type="button" id="shuffleDaily" data-i18n="shuffleDaily">↻ آیه تصادفی دیگر</button>
+      </div>
     </div>
     <div class="card daily gold-border">
-      <div class="arabic" id="dailyArabic">إِنَّ مَعَ الْعُسْرِ يُسْرًا</div>
-      <p class="translation-text" id="dailyTranslation">همانا با دشواری آسانی است.</p>
+      <div class="arabic" id="dailyArabic">در حال بارگذاری...</div>
+      <p class="translation-text" id="dailyTranslation"></p>
     </div>
   </section>
 
@@ -288,7 +291,7 @@ footer{border-top:1px solid var(--line);text-align:center;padding:28px 18px;colo
       <div class="reciter-grid">
         <div class="field">
           <label for="reciterSearch" data-i18n="searchReciter">جست‌وجوی قاری</label>
-          <input id="reciterSearch" placeholder="مثلاً: مشاری، عبدالباسط، حصری...">
+          <input id="reciterSearch" placeholder="مثلاً: Siratullah Raupov، عبدالباسط...">
         </div>
         <div class="field">
           <label for="reciterSelect" data-i18n="chooseReciter">قاری (پخش سوره)</label>
@@ -376,7 +379,7 @@ footer{border-top:1px solid var(--line);text-align:center;padding:28px 18px;colo
           </div>
           <audio id="audioPlayer" controls preload="none"></audio>
           <div class="alert info" id="audioStatus" aria-live="polite" data-i18n="audioHint">
-            برای پخش سوره کامل، قاری انتخاب‌شده استفاده می‌شود. برای پخش آیه‌به‌آیه از تلاوت مشاری العفاسی (AlQuran Cloud) استفاده می‌شود.
+            اولویت پخش با قاری Siratullah Raupov است و برای پخش سوره کامل از قاری انتخاب‌شده در فهرست استفاده می‌شود.
           </div>
         </div>
 
@@ -440,14 +443,21 @@ footer{border-top:1px solid var(--line);text-align:center;padding:28px 18px;colo
 "use strict";
 const QAPI = "https://api.alquran.cloud/v1";
 const MAPI = "https://mp3quran.net/api/v3";
-const AYAH_AUDIO_EDITION = "ar.alafasy";
+const PREFERRED_RECITER_QUERY = "siratullah raupov";
+
+// فهرست آیات منتخب برای تغییر روزانه و تصادفی
+const DAILY_VERSES = [
+  "94:5", "2:286", "3:139", "13:28", "29:69",
+  "55:13", "65:3", "73:20", "93:3", "94:6",
+  "17:82", "24:35", "39:53", "49:13", "57:4"
+];
 
 const i18n = {
   fa: {
     navHome:"خانه", navReciters:"قاریان", navQuran:"قرآن و پخش صوت", navSaved:"نشانک", navLearn:"آموزش",
     heroTitle:"بگذار قرآن قلبت را روشن کند", heroText:"تلاوت کن، با صدای قاریان معتبر گوش بده و در پیام آیات تأمل کن.",
     openQuran:"باز کردن قرآن", chooseReciterBtn:"انتخاب قاری",
-    dailyTitle:"آیه روز", dailySub:"یک یادآوری کوتاه برای امروز", dailyRef:"سوره الشرح • آیه ۵",
+    dailyTitle:"آیه روز", dailySub:"آیه‌ای که هر روز به‌صورت خودکار تغییر می‌کند", shuffleDaily:"↻ آیه تصادفی دیگر",
     reciterTitle:"قاریان قرآن", reciterSub:"دریافت فهرست واقعی از سرویس MP3Quran برای پخش سوره کامل",
     loading:"در حال دریافت...", searchReciter:"جست‌وجوی قاری", chooseReciter:"قاری (پخش سوره)",
     chooseMoshaf:"مجموعه تلاوت / روایت", refreshReciters:"↻ بروزرسانی فهرست قاریان",
@@ -456,7 +466,7 @@ const i18n = {
     modeBoth:"عربی + ترجمه", modeArabic:"فقط عربی", modeTranslation:"فقط ترجمه", surahList:"فهرست سوره‌ها",
     audioPlayerTitle:"پخش‌کننده صوت", ready:"آماده", playSurah:"پخش سوره کامل", playAyah:"پخش آیه انتخاب‌شده",
     stop:"توقف", saveLastRead:"ذخیره آخرین آیه",
-    audioHint:"برای پخش سوره کامل، قاری انتخاب‌شده استفاده می‌شود. برای پخش آیه‌به‌آیه از تلاوت مشاری العفاسی (AlQuran Cloud) استفاده می‌شود.",
+    audioHint:"اولویت پخش با قاری Siratullah Raupov است و برای پخش سوره کامل از قاری انتخاب‌شده در فهرست استفاده می‌شود.",
     savedTitle:"نشانک و ادامه مطالعه", savedSub:"آخرین محل مطالعه در همین مرورگر ذخیره می‌شود",
     localOnly:"این اطلاعات فقط روی همین دستگاه ذخیره می‌شود.", resume:"ادامه مطالعه",
     learnTitle:"یادگیری قرآن", learnSub:"مقدمه‌ای برای شروع یادگیری",
@@ -469,7 +479,7 @@ const i18n = {
     navHome:"Home", navReciters:"Reciters", navQuran:"Quran & Audio", navSaved:"Bookmarks", navLearn:"Learn",
     heroTitle:"Let the Quran Light Your Heart", heroText:"Read, listen to trusted reciters, and reflect on the verses.",
     openQuran:"Open Quran", chooseReciterBtn:"Choose Reciter",
-    dailyTitle:"Verse of the Day", dailySub:"A short reminder for today", dailyRef:"Surah Ash-Sharh • Ayah 5",
+    dailyTitle:"Verse of the Day", dailySub:"Changes automatically every day", shuffleDaily:"↻ Another random verse",
     reciterTitle:"Quran Reciters", reciterSub:"Live list from MP3Quran for full-surah playback",
     loading:"Loading...", searchReciter:"Search reciter", chooseReciter:"Reciter (Surah audio)",
     chooseMoshaf:"Moshaf / Riwayah", refreshReciters:"↻ Refresh Reciters",
@@ -478,7 +488,7 @@ const i18n = {
     modeBoth:"Arabic + Translation", modeArabic:"Arabic only", modeTranslation:"Translation only", surahList:"Surah list",
     audioPlayerTitle:"Audio Player", ready:"Ready", playSurah:"Play Full Surah", playAyah:"Play Selected Ayah",
     stop:"Stop", saveLastRead:"Save last ayah",
-    audioHint:"Full surah playback uses the selected MP3Quran reciter. Ayah-by-ayah uses Mishary Alafasy via AlQuran Cloud.",
+    audioHint:"Prefers Siratullah Raupov when available; full surah uses the selected MP3Quran reciter.",
     savedTitle:"Bookmarks & Continue", savedSub:"Your last position is stored locally in this browser",
     localOnly:"Stored only on this device.", resume:"Resume",
     learnTitle:"Learn Quran", learnSub:"An introduction to getting started",
@@ -491,7 +501,7 @@ const i18n = {
     navHome:"الرئيسية", navReciters:"القراء", navQuran:"القرآن والصوت", navSaved:"المحفوظات", navLearn:"التعلم",
     heroTitle:"دع القرآن ينير قلبك", heroText:"اقرأ واستمع إلى كبار القراء وتدبر معاني الآيات.",
     openQuran:"فتح القرآن", chooseReciterBtn:"اختيار القارئ",
-    dailyTitle:"آية اليوم", dailySub:"تذكير قصير لليوم", dailyRef:"سورة الشرح • الآية ٥",
+    dailyTitle:"آية اليوم", dailySub:"تتغير تلقائيًا كل يوم", shuffleDaily:"↻ آية عشوائية أخرى",
     reciterTitle:"قراء القرآن", reciterSub:"قائمة حقيقية من MP3Quran لتلاوة السور الكاملة",
     loading:"جارٍ التحميل...", searchReciter:"بحث عن قارئ", chooseReciter:"القارئ (تلاوة السورة)",
     chooseMoshaf:"المصحف / الرواية", refreshReciters:"↻ تحديث قائمة القراء",
@@ -500,7 +510,7 @@ const i18n = {
     modeBoth:"عربي + ترجمة", modeArabic:"عربي فقط", modeTranslation:"ترجمة فقط", surahList:"قائمة السور",
     audioPlayerTitle:"مشغل الصوت", ready:"جاهز", playSurah:"تشغيل السورة كاملة", playAyah:"تشغيل الآية المحددة",
     stop:"إيقاف", saveLastRead:"حفظ آخر آية",
-    audioHint:"تلاوة السورة الكاملة تستخدم القارئ المختار، وتلاوة الآيات تستخدم مشاري العفاسي.",
+    audioHint:"تُفضّل تلاوة Siratullah Raupov عند توفرها، وتستخدم السورة الكاملة القارئ المختار.",
     savedTitle:"الإشارات المرجعية", savedSub:"يتم حفظ آخر موضع قراءة في هذا المتصفح",
     localOnly:"يُحفظ على هذا الجهاز فقط.", resume:"متابعة القراءة",
     learnTitle:"تعلم القرآن", learnSub:"مقدمة للبدء بالتعلم",
@@ -513,7 +523,7 @@ const i18n = {
     navHome:"Главная", navReciters:"Чтецы", navQuran:"Коран и аудио", navSaved:"Закладки", navLearn:"Обучение",
     heroTitle:"Пусть Коран осветит ваше сердце", heroText:"Читайте, слушайте известных чтецов и размышляйте.",
     openQuran:"Открыть Коран", chooseReciterBtn:"Выбрать чтеца",
-    dailyTitle:"Аят дня", dailySub:"Короткое напоминание на сегодня", dailyRef:"Сура Аш-Шарх • Аят 5",
+    dailyTitle:"Аят дня", dailySub:"Автоматически меняется каждый день", shuffleDaily:"↻ Другой случайный аят",
     reciterTitle:"Чтецы Корана", reciterSub:"Список из MP3Quran для воспроизведения сур",
     loading:"Загрузка...", searchReciter:"Поиск чтеца", chooseReciter:"Чтец (сура)",
     chooseMoshaf:"Мусхаф / риваят", refreshReciters:"↻ Обновить чтецов",
@@ -522,7 +532,7 @@ const i18n = {
     modeBoth:"Арабский + перевод", modeArabic:"Только арабский", modeTranslation:"Только перевод", surahList:"Список сур",
     audioPlayerTitle:"Аудиоплеер", ready:"Готово", playSurah:"Слушать суру", playAyah:"Слушать аят",
     stop:"Стоп", saveLastRead:"Сохранить аят",
-    audioHint:"Для суры используется выбранный чтец MP3Quran, для аятов — Мишари Рашид.",
+    audioHint:"Приоритет у Siratullah Raupov; для суры используется выбранный чтец.",
     savedTitle:"Закладки", savedSub:"Последнее место сохраняется в браузере",
     localOnly:"Хранится только на этом устройстве.", resume:"Продолжить",
     learnTitle:"Изучение Корана", learnSub:"Введение в обучение",
@@ -535,7 +545,7 @@ const i18n = {
     navHome:"Ana Sayfa", navReciters:"Hafızlar", navQuran:"Kur'an ve Ses", navSaved:"Yer İmleri", navLearn:"Öğren",
     heroTitle:"Kur'an kalbinizi aydınlatsın", heroText:"Okuyun, dinleyin ve ayetler üzerinde düşünün.",
     openQuran:"Kur'an'ı Aç", chooseReciterBtn:"Hafız Seç",
-    dailyTitle:"Günün Ayeti", dailySub:"Bugün için kısa bir hatırlatma", dailyRef:"İnşirah Suresi • 5. Ayet",
+    dailyTitle:"Günün Ayeti", dailySub:"Her gün otomatik değişir", shuffleDaily:"↻ Başka rastgele ayet",
     reciterTitle:"Kur'an Hafızları", reciterSub:"Tam sure için MP3Quran listesi",
     loading:"Yükleniyor...", searchReciter:"Hafız ara", chooseReciter:"Hafız (Sure)",
     chooseMoshaf:"Mushaf / Kıraat", refreshReciters:"↻ Hafızları Yenile",
@@ -544,7 +554,7 @@ const i18n = {
     modeBoth:"Arapça + Meal", modeArabic:"Sadece Arapça", modeTranslation:"Sadece Meal", surahList:"Sure listesi",
     audioPlayerTitle:"Ses Oynatıcı", ready:"Hazır", playSurah:"Sureyi Oynat", playAyah:"Seçili Ayeti Oynat",
     stop:"Durdur", saveLastRead:"Son ayeti kaydet",
-    audioHint:"Tam sure için seçili hafız, ayet bazında Alafasy kullanılır.",
+    audioHint:"Öncelik Siratullah Raupov; tam sure seçili hafızdan çalınır.",
     savedTitle:"Yer İmleri", savedSub:"Son konum bu tarayıcıda saklanır",
     localOnly:"Yalnızca bu cihazda saklanır.", resume:"Devam Et",
     learnTitle:"Kur'an Öğrenimi", learnSub:"Başlangıç rehberi",
@@ -557,7 +567,7 @@ const i18n = {
     navHome:"گھر", navReciters:"قاری", navQuran:"قرآن و آڈیو", navSaved:"بک مارکس", navLearn:"سیکھیں",
     heroTitle:"قرآن کو اپنے دل کو روشن کرنے دیں", heroText:"پڑھیں، سنیں اور آیات میں تدبر کریں۔",
     openQuran:"قرآن کھولیں", chooseReciterBtn:"قاری منتخب کریں",
-    dailyTitle:"آج کی آیت", dailySub:"آج کے لیے مختصر یاد دہانی", dailyRef:"سورۃ الشرح • آیت ۵",
+    dailyTitle:"آج کی آیت", dailySub:"ہر روز خودکار تبدیل ہوتی ہے", shuffleDaily:"↻ ایک اور تصادفی آیت",
     reciterTitle:"قراءِ قرآن", reciterSub:"مکمل سورت کے لیے MP3Quran فہرست",
     loading:"لوڈ ہو رہا ہے...", searchReciter:"قاری تلاش کریں", chooseReciter:"قاری (سورت)",
     chooseMoshaf:"مصحف / روایت", refreshReciters:"↻ فہرست تازہ کریں",
@@ -566,7 +576,7 @@ const i18n = {
     modeBoth:"عربی + ترجمہ", modeArabic:"صرف عربی", modeTranslation:"صرف ترجمہ", surahList:"فہرستِ سورت",
     audioPlayerTitle:"آڈیو پلیئر", ready:"تیار", playSurah:"مکمل سورت چلائیں", playAyah:"منتخب آیت چلائیں",
     stop:"روکیں", saveLastRead:"آخری آیت محفوظ کریں",
-    audioHint:"مکمل سورت کے لیے منتخب قاری اور آیت کے لیے مشاری العفاسی استعمال ہوتا ہے۔",
+    audioHint:"ترجیح Siratullah Raupov ہے؛ مکمل سورت منتخب قاری سے چلتی ہے۔",
     savedTitle:"بک مارکس", savedSub:"آخری مقام اسی براؤزر میں محفوظ ہوتا ہے",
     localOnly:"صرف اسی ڈیوائس پر محفوظ رہتا ہے۔", resume:"جاری رکھیں",
     learnTitle:"قرآن سیکھیں", learnSub:"ابتدائی تعارف",
@@ -579,7 +589,7 @@ const i18n = {
     navHome:"Accueil", navReciters:"Récitateurs", navQuran:"Coran & Audio", navSaved:"Signets", navLearn:"Apprendre",
     heroTitle:"Laissez le Coran éclairer votre cœur", heroText:"Lisez, écoutez et méditez les versets.",
     openQuran:"Ouvrir le Coran", chooseReciterBtn:"Choisir un récitateur",
-    dailyTitle:"Verset du jour", dailySub:"Un rappel pour aujourd'hui", dailyRef:"Sourate Ach-Charh • Verset 5",
+    dailyTitle:"Verset du jour", dailySub:"Change automatiquement chaque jour", shuffleDaily:"↻ Autre verset aléatoire",
     reciterTitle:"Récitateurs", reciterSub:"Liste MP3Quran pour la sourate complète",
     loading:"Chargement...", searchReciter:"Rechercher", chooseReciter:"Récitateur",
     chooseMoshaf:"Moshaf / Riwayah", refreshReciters:"↻ Actualiser",
@@ -588,7 +598,7 @@ const i18n = {
     modeBoth:"Arabe + Traduction", modeArabic:"Arabe uniquement", modeTranslation:"Traduction uniquement", surahList:"Liste des sourates",
     audioPlayerTitle:"Lecteur audio", ready:"Prêt", playSurah:"Lire la sourate", playAyah:"Lire le verset",
     stop:"Stop", saveLastRead:"Enregistrer le verset",
-    audioHint:"Sourate complète via MP3Quran ; verset par verset via Alafasy.",
+    audioHint:"Priorité à Siratullah Raupov ; sourate complète via le récitateur choisi.",
     savedTitle:"Signets", savedSub:"Dernière position enregistrée localement",
     localOnly:"Stocké uniquement sur cet appareil.", resume:"Reprendre",
     learnTitle:"Apprendre le Coran", learnSub:"Introduction",
@@ -601,7 +611,7 @@ const i18n = {
     navHome:"Start", navReciters:"Rezitatoren", navQuran:"Koran & Audio", navSaved:"Lesezeichen", navLearn:"Lernen",
     heroTitle:"Lass den Koran dein Herz erleuchten", heroText:"Lesen, hören und über Verse nachdenken.",
     openQuran:"Koran öffnen", chooseReciterBtn:"Rezitator wählen",
-    dailyTitle:"Vers des Tages", dailySub:"Eine kurze Erinnerung", dailyRef:"Sure Asch-Scharh • Vers 5",
+    dailyTitle:"Vers des Tages", dailySub:"Ändert sich täglich automatisch", shuffleDaily:"↻ Zufälliger Vers",
     reciterTitle:"Koran-Rezitatoren", reciterSub:"MP3Quran-Liste für ganze Suren",
     loading:"Lädt...", searchReciter:"Rezitator suchen", chooseReciter:"Rezitator",
     chooseMoshaf:"Moshaf / Riwayah", refreshReciters:"↻ Aktualisieren",
@@ -610,7 +620,7 @@ const i18n = {
     modeBoth:"Arabisch + Übersetzung", modeArabic:"Nur Arabisch", modeTranslation:"Nur Übersetzung", surahList:"Surenliste",
     audioPlayerTitle:"Audioplayer", ready:"Bereit", playSurah:"Sure abspielen", playAyah:"Vers abspielen",
     stop:"Stopp", saveLastRead:"Vers speichern",
-    audioHint:"Ganze Sure über MP3Quran; Vers für Vers über Alafasy.",
+    audioHint:"Bevorzugt Siratullah Raupov; ganze Sure über den gewählten Rezitator.",
     savedTitle:"Lesezeichen", savedSub:"Lokal im Browser gespeichert",
     localOnly:"Nur auf diesem Gerät gespeichert.", resume:"Fortsetzen",
     learnTitle:"Koran lernen", learnSub:"Einführung",
@@ -623,7 +633,7 @@ const i18n = {
     navHome:"Beranda", navReciters:"Qari", navQuran:"Al-Qur'an & Audio", navSaved:"Penanda", navLearn:"Belajar",
     heroTitle:"Biarkan Al-Qur'an menerangi hatimu", heroText:"Baca, dengarkan, dan renungkan ayat.",
     openQuran:"Buka Al-Qur'an", chooseReciterBtn:"Pilih Qari",
-    dailyTitle:"Ayat Hari Ini", dailySub:"Pengingat singkat hari ini", dailyRef:"QS. Asy-Syarh • Ayat 5",
+    dailyTitle:"Ayat Hari Ini", dailySub:"Berubah otomatis setiap hari", shuffleDaily:"↻ Ayat acak lain",
     reciterTitle:"Qari Al-Qur'an", reciterSub:"Daftar MP3Quran untuk surah penuh",
     loading:"Memuat...", searchReciter:"Cari qari", chooseReciter:"Qari",
     chooseMoshaf:"Mushaf / Riwayat", refreshReciters:"↻ Muat Ulang",
@@ -632,7 +642,7 @@ const i18n = {
     modeBoth:"Arab + Terjemahan", modeArabic:"Arab saja", modeTranslation:"Terjemahan saja", surahList:"Daftar surah",
     audioPlayerTitle:"Pemutar Audio", ready:"Siap", playSurah:"Putar Surah", playAyah:"Putar Ayat",
     stop:"Berhenti", saveLastRead:"Simpan ayat",
-    audioHint:"Surah penuh memakai MP3Quran; per ayat memakai Alafasy.",
+    audioHint:"Prioritas Siratullah Raupov; surah penuh memakai qari terpilih.",
     savedTitle:"Penanda", savedSub:"Tersimpan di browser ini",
     localOnly:"Hanya tersimpan di perangkat ini.", resume:"Lanjutkan",
     learnTitle:"Belajar Al-Qur'an", learnSub:"Pengantar belajar",
@@ -646,7 +656,8 @@ const i18n = {
 const $ = id => document.getElementById(id);
 const state = {
   surahs: [], surah: 1, ayahs: [], reciters: [], filteredReciters: [],
-  reciter: null, moshaf: null, selectedAyah: 1, playingMode: "", requestToken: 0
+  reciter: null, moshaf: null, selectedAyah: 1, playingMode: "", requestToken: 0,
+  dailyRef: null, preferredReciter: null
 };
 
 function applyLanguage() {
@@ -695,6 +706,42 @@ async function fetchAlQuran(path) {
   return j.data;
 }
 
+// آیه روز: تغییر خودکار بر اساس تاریخ هر روز
+function getDailyKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+function getDailyVerseRef(forceRandom = false) {
+  const todayKey = getDailyKey();
+  const saved = JSON.parse(localStorage.getItem("nv-daily-verse") || "null");
+  if (!forceRandom && saved && saved.date === todayKey && saved.ref) return saved.ref;
+  const dayNum = Math.floor(Date.now() / 86400000);
+  const ref = forceRandom
+    ? DAILY_VERSES[Math.floor(Math.random() * DAILY_VERSES.length)]
+    : DAILY_VERSES[dayNum % DAILY_VERSES.length];
+  localStorage.setItem("nv-daily-verse", JSON.stringify({ date: todayKey, ref }));
+  return ref;
+}
+
+async function loadDaily(forceRandom = false) {
+  const ref = getDailyVerseRef(forceRandom);
+  state.dailyRef = ref;
+  $("dailyRef").textContent = `آیه ${ref}`;
+  try {
+    const [ar, tr] = await Promise.all([
+      fetchAlQuran(`/ayah/${ref}/quran-uthmani`),
+      fetchAlQuran(`/ayah/${ref}/${$("translationSelect").value}`)
+    ]);
+    $("dailyArabic").textContent = ar.text;
+    $("dailyTranslation").textContent = tr.text;
+    $("dailyRef").textContent = `${ar.surah?.name || ""} • آیه ${ar.numberInSurah}`;
+  } catch {
+    $("dailyTranslation").textContent = "دریافت آیه روز در حال حاضر ممکن نیست.";
+  }
+}
+$("shuffleDaily").addEventListener("click", () => loadDaily(true));
+
+// Bookmarks
 function getSaved() { try { return JSON.parse(localStorage.getItem("nv-bookmark") || "null"); } catch { return null; } }
 function updateSavedUI() {
   const b = getSaved();
@@ -712,17 +759,7 @@ $("bookmarkCurrent").addEventListener("click", () => saveBookmark(state.selected
 $("resumeReading").addEventListener("click", () => { const b = getSaved(); if (b) openSurah(b.surah, b.ayah); });
 updateSavedUI();
 
-async function loadDaily() {
-  try {
-    const [ar, tr] = await Promise.all([
-      fetchAlQuran("/ayah/94:5/quran-uthmani"),
-      fetchAlQuran(`/ayah/94:5/${$("translationSelect").value}`)
-    ]);
-    $("dailyArabic").textContent = ar.text;
-    $("dailyTranslation").textContent = tr.text;
-  } catch { $("dailyTranslation").textContent = "همانا با دشواری آسانی است."; }
-}
-
+// Surahs
 async function loadSurahs() {
   try {
     state.surahs = await fetchAlQuran("/surah");
@@ -756,34 +793,28 @@ function renderSurahList() {
 }
 $("surahSearch").addEventListener("input", renderSurahList);
 $("surahSelect").addEventListener("change", e => openSurah(Number(e.target.value), 1));
-$("translationSelect").addEventListener("change", () => { openSurah(state.surah, state.selectedAyah); loadDaily(); });
+$("translationSelect").addEventListener("change", () => { openSurah(state.surah, state.selectedAyah); loadDaily(false); });
 $("viewMode").addEventListener("change", renderAyahs);
 
 async function openSurah(number, focusAyah = 1) {
   const token = ++state.requestToken; state.surah = Number(number); state.selectedAyah = Number(focusAyah) || 1;
   $("surahSelect").value = state.surah; $("surahHeading").textContent = "در حال دریافت سوره...";
-  $("ayahList").innerHTML = `<div class="card empty">در حال بارگذاری متن، ترجمه و صوت آیات...</div>`;
+  $("ayahList").innerHTML = `<div class="card empty">در حال بارگذاری متن و ترجمه آیات...</div>`;
   try {
     const edition = $("translationSelect").value;
-    const [ar, tr, aud] = await Promise.allSettled([
+    const [ar, tr] = await Promise.all([
       fetchAlQuran(`/surah/${state.surah}/quran-uthmani`),
-      fetchAlQuran(`/surah/${state.surah}/${edition}`),
-      fetchAlQuran(`/surah/${state.surah}/${AYAH_AUDIO_EDITION}`)
+      fetchAlQuran(`/surah/${state.surah}/${edition}`)
     ]);
     if (token !== state.requestToken) return;
-    if (ar.status !== "fulfilled") throw ar.reason || new Error("دریافت متن عربی ناموفق بود.");
-    const arData = ar.value;
-    const trAyahs = tr.status === "fulfilled" ? tr.value.ayahs : [];
-    const audAyahs = aud.status === "fulfilled" ? aud.value.ayahs : [];
-    state.ayahs = arData.ayahs.map((a, i) => ({
-      number: a.numberInSurah, arabic: a.text,
-      translation: trAyahs[i]?.text || "ترجمه برای این آیه در دسترس نیست.",
-      audio: audAyahs[i]?.audio || audAyahs[i]?.audioSecondary?.[0] || null
+    state.ayahs = ar.ayahs.map((a, i) => ({
+      number: a.numberInSurah,
+      arabic: a.text,
+      translation: tr.ayahs[i]?.text || "ترجمه برای این آیه در دسترس نیست."
     }));
-    $("surahHeading").textContent = `${arData.name} • ${arData.englishName}`;
-    $("surahMeta").textContent = `${arData.numberOfAyahs} آیه • ${arData.revelationType === "Meccan" ? "مکی" : "مدنی"}`;
+    $("surahHeading").textContent = `${ar.name} • ${ar.englishName}`;
+    $("surahMeta").textContent = `${ar.numberOfAyahs} آیه • ${ar.revelationType === "Meccan" ? "مکی" : "مدنی"}`;
     localStorage.setItem("nv-last-surah", state.surah);
-    if (aud.status !== "fulfilled") setAlert("audioStatus", "سرویس صوت آیه‌به‌آیه در دسترس نیست.", "warn");
     renderAyahs(); renderSurahList(); highlightAyah(state.selectedAyah, focusAyah > 1);
   } catch (e) {
     if (token !== state.requestToken) return;
@@ -815,6 +846,7 @@ function highlightAyah(num, scroll = true) {
   if (target) { target.classList.add("active"); if (scroll) target.scrollIntoView({ behavior: "smooth", block: "center" }); }
 }
 
+// Reciters (MP3Quran) + auto-detect Siratullah Raupov
 async function loadReciters() {
   $("reciterCount").textContent = "در حال دریافت..."; $("reciterCount").className = "pill";
   setAlert("reciterStatus", "در حال اتصال به سرویس MP3Quran برای دریافت فهرست قاریان...", "info");
@@ -822,13 +854,24 @@ async function loadReciters() {
     const json = await fetchRawJSON(`${MAPI}/reciters?language=ar`);
     const list = Array.isArray(json.reciters) ? json.reciters : (Array.isArray(json.data) ? json.data : []);
     if (!list.length) throw new Error("فهرست قاریان از سرور خالی برگشت.");
-    state.reciters = list; state.filteredReciters = list;
+    state.reciters = list;
+    state.filteredReciters = list;
+    state.preferredReciter = list.find(r => (r.name || "").toLowerCase().includes(PREFERRED_RECITER_QUERY)) || null;
+
     renderReciterOptions(list);
     $("reciterCount").textContent = `${list.length} قاری`; $("reciterCount").className = "pill ok";
-    setAlert("reciterStatus", "فهرست واقعی قاریان از MP3Quran دریافت شد.", "ok");
-    selectReciter(0);
+
+    if (state.preferredReciter) {
+      const idx = list.indexOf(state.preferredReciter);
+      $("reciterSelect").value = String(idx);
+      selectReciter(idx);
+      setAlert("reciterStatus", `قاری ${state.preferredReciter.name} در فهرست پیدا و انتخاب شد.`, "ok");
+    } else {
+      selectReciter(0);
+      setAlert("reciterStatus", "فهرست قاریان از MP3Quran دریافت شد (رکورد Siratullah Raupov در این زبان/سرویس یافت نشد؛ قاری اول انتخاب شد).", "warn");
+    }
   } catch (e) {
-    state.reciters = []; state.filteredReciters = [];
+    state.reciters = []; state.filteredReciters = []; state.preferredReciter = null;
     $("reciterSelect").innerHTML = `<option value="">عدم دسترسی به فهرست قاریان</option>`;
     $("moshafSelect").innerHTML = `<option value="">سرویس قاریان قطع است</option>`;
     $("reciterCount").textContent = "خطای سرویس"; $("reciterCount").className = "pill error";
@@ -864,11 +907,11 @@ function selectMoshaf(index) {
 }
 $("moshafSelect").addEventListener("change", e => selectMoshaf(Number(e.target.value)));
 
-function surahAudioUrl(surah) {
-  if (!state.moshaf?.server) return null;
-  const allowed = (state.moshaf.surah_list || "").split(",").filter(Boolean);
+function surahAudioUrlForMoshaf(moshaf, surah) {
+  if (!moshaf?.server) return null;
+  const allowed = (moshaf.surah_list || "").split(",").filter(Boolean);
   if (allowed.length && !allowed.includes(String(surah))) return null;
-  return state.moshaf.server.replace(/\/?$/, "/") + pad3(surah) + ".mp3";
+  return moshaf.server.replace(/\/?$/, "/") + pad3(surah) + ".mp3";
 }
 function setAudioBadge(text, cls = "") { const b = $("audioBadge"); b.textContent = text; b.className = "pill " + cls; }
 function stopPlayback() {
@@ -879,31 +922,58 @@ function stopPlayback() {
 $("stopAudio").addEventListener("click", stopPlayback);
 
 $("playSurah").addEventListener("click", async () => {
-  if (!state.moshaf) { setAlert("audioStatus", "ابتدا یک قاری انتخاب کنید.", "error"); setAudioBadge("بدون قاری", "error"); return; }
-  const url = surahAudioUrl(state.surah);
+  const targetReciter = state.reciter || state.preferredReciter;
+  const targetMoshaf = state.moshaf || state.preferredReciter?.moshaf?.[0] || null;
+  if (!targetMoshaf) { setAlert("audioStatus", "ابتدا یک قاری انتخاب کنید.", "error"); setAudioBadge("بدون قاری", "error"); return; }
+  const url = surahAudioUrlForMoshaf(targetMoshaf, state.surah);
   if (!url) { setAlert("audioStatus", "این سوره در مجموعه قاری انتخاب‌شده موجود نیست.", "warn"); setAudioBadge("ناموجود", "error"); return; }
   state.playingMode = "surah"; const audio = $("audioPlayer"); audio.src = url; audio.load();
-  $("nowPlayingLabel").textContent = `سوره ${state.surah} • ${state.reciter?.name || ""}`; setAudioBadge("در حال بارگذاری...", "");
-  try { await audio.play(); setAudioBadge("در حال پخش", "ok"); setAlert("audioStatus", `در حال پخش سوره ${state.surah}.`, "ok"); }
+  $("nowPlayingLabel").textContent = `سوره ${state.surah} • ${targetReciter?.name || ""}`; setAudioBadge("در حال بارگذاری...", "");
+  try { await audio.play(); setAudioBadge("در حال پخش", "ok"); setAlert("audioStatus", `در حال پخش سوره ${state.surah} با صدای ${targetReciter?.name || "قاری انتخاب‌شده"}.`, "ok"); }
   catch (e) { setAudioBadge("خطا", "error"); setAlert("audioStatus", e.name === "NotAllowedError" ? "دوباره دکمه پخش را بزنید." : "سرویس صوت در دسترس نیست.", "error"); }
 });
 
 async function playSelectedAyah() {
   const ayah = state.ayahs.find(a => a.number === state.selectedAyah);
-  if (!ayah?.audio) { setAlert("audioStatus", "لینک صوتی این آیه در دسترس نیست.", "error"); setAudioBadge("ناموجود", "error"); return; }
-  state.playingMode = "ayah"; const audio = $("audioPlayer"); audio.src = ayah.audio; audio.load();
-  highlightAyah(ayah.number, true); $("nowPlayingLabel").textContent = `آیه ${ayah.number} • سوره ${state.surah}`; setAudioBadge("در حال پخش", "");
-  try { await audio.play(); setAudioBadge("در حال پخش آیه", "ok"); setAlert("audioStatus", `در حال پخش آیه ${ayah.number}.`, "ok"); }
-  catch (e) { setAudioBadge("خطا", "error"); setAlert("audioStatus", e.name === "NotAllowedError" ? "دوباره دکمه پخش را بزنید." : "پخش صوت آیه ممکن نشد.", "error"); }
+  if (!ayah) { setAlert("audioStatus", "آیه انتخاب‌شده پیدا نشد.", "error"); return; }
+
+  // اولویت با Siratullah Raupov؛ در صورت نبود در API آیه‌به‌آیه، استفاده از قاری انتخاب‌شده
+  const preferredMoshaf = state.preferredReciter?.moshaf?.[0] || null;
+  const activeReciter = state.preferredReciter || state.reciter;
+  const activeMoshaf = preferredMoshaf || state.moshaf;
+
+  let url = null;
+  if (activeMoshaf) {
+    // اگر قاری در MP3Quran باشد، فایل سوره را با قاری ترجیحی پخش می‌کنیم؛ در غیر این صورت خطای واضح می‌دهیم
+    url = surahAudioUrlForMoshaf(activeMoshaf, state.surah);
+  }
+
+  if (!url) {
+    setAlert("audioStatus", "فایل صوتی Siratullah Raupov برای این سوره/آیه در سرویس MP3Quran در دسترس نیست.", "error");
+    setAudioBadge("ناموجود", "error");
+    return;
+  }
+
+  state.playingMode = "ayah";
+  const audio = $("audioPlayer");
+  audio.src = url;
+  audio.load();
+  highlightAyah(ayah.number, true);
+  $("nowPlayingLabel").textContent = `آیه ${ayah.number} • سوره ${state.surah} • ${activeReciter?.name || "Siratullah Raupov"}`;
+  setAudioBadge("در حال پخش", "");
+  try {
+    await audio.play();
+    setAudioBadge("در حال پخش", "ok");
+    setAlert("audioStatus", `در حال پخش آیه ${ayah.number} با صدای ${activeReciter?.name || "Siratullah Raupov"}.`, "ok");
+  } catch (e) {
+    setAudioBadge("خطا", "error");
+    setAlert("audioStatus", e.name === "NotAllowedError" ? "دوباره دکمه پخش را بزنید." : "پخش صوت ممکن نشد.", "error");
+  }
 }
 $("playAyah").addEventListener("click", playSelectedAyah);
 $("prevAyah").addEventListener("click", () => { state.selectedAyah = Math.max(1, state.selectedAyah - 1); highlightAyah(state.selectedAyah, true); });
 $("nextAyah").addEventListener("click", () => { state.selectedAyah = Math.min(state.ayahs.length || 1, state.selectedAyah + 1); highlightAyah(state.selectedAyah, true); });
-$("audioPlayer").addEventListener("ended", async () => {
-  if (state.playingMode !== "ayah") { setAudioBadge("پایان یافت", "ok"); return; }
-  if (state.selectedAyah < state.ayahs.length) { state.selectedAyah++; await playSelectedAyah(); }
-  else { setAudioBadge("پایان سوره", "ok"); setAlert("audioStatus", "تلاوت آیه‌به‌آیه این سوره به پایان رسید.", "ok"); }
-});
+$("audioPlayer").addEventListener("ended", () => { setAudioBadge("پایان یافت", "ok"); });
 $("audioPlayer").addEventListener("error", () => {
   if (!$("audioPlayer").getAttribute("src")) return;
   setAudioBadge("خطای صوت", "error");
@@ -917,7 +987,7 @@ const lessons = {
 };
 function showLesson(key) { const box = $("lessonContent"); box.innerHTML = lessons[key] || ""; box.hidden = false; box.scrollIntoView({ behavior: "smooth", block: "center" }); }
 
-loadDaily(); loadSurahs(); loadReciters();
+loadDaily(false); loadSurahs(); loadReciters();
 </script>
 </body>
 </html>
